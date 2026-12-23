@@ -27,9 +27,10 @@ run_case() {
 
       key="keep"; bind_key() { print -r -- "keep"; }
       source "$ZOPTIONS"
+      source "$ZOPTIONS"
 
       [[ $key == "keep" && "$(bind_key)" == "keep" ]] || { print -u2 -- "FAIL [$TERM]: clobbered user name"; (( fail++ )); }
-      (( ${+cap} || ${+seq} || ${+widget} || ${+kbs} || ${+caps} )) && { print -u2 -- "FAIL [$TERM]: leaked local"; (( fail++ )); }
+      (( ${+cap} || ${+seq} || ${+widget} || ${+kbs} )) && { print -u2 -- "FAIL [$TERM]: leaked local"; (( fail++ )); }
 
       for k w in \
         "^[[A" history-search-backward "^[OA" history-search-backward \
@@ -43,12 +44,14 @@ run_case() {
         "^[[2~" overwrite-mode         "^[[3~" delete-char            \
         "^[[5~" beginning-of-buffer-or-history "^[[6~" end-of-buffer-or-history \
         "^?" backward-delete-char      "^H" backward-delete-char      \
+        "^J" accept-line               "^K" kill-line                 \
+        "^L" clear-screen              \
         "^I" _omarchy-route-complete-or-expand "^[[Z" reverse-menu-complete; do
         check "" "$k" "$w"
       done
       check menuselect "^[[Z" reverse-menu-complete
 
-      if [[ $TERM == ansi ]] && (( ${+terminfo} )) && [[ ${terminfo[kich1]-} == $'\''\e[L'\'' ]]; then
+      if [[ $TERM == ansi ]]; then
         check "" "^[[L" overwrite-mode
       fi
 

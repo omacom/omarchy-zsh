@@ -75,7 +75,7 @@ zstyle ':completion:*:-command-:*' ignored-patterns 'omarchy-*'
 _parameters() { return 1 }
 
 # Arrow and navigation keys: bind common CSI/SS3/xterm/rxvt/VT fallbacks, then
-# overlay terminfo entries (skipping any that alias kbs/Backspace) in an
+# overlay terminfo sequences that leave editing shortcuts intact in an
 # anonymous function so no helper names leak into the shell environment.
 () {
   emulate -L zsh
@@ -109,23 +109,20 @@ _parameters() { return 1 }
   zmodload zsh/terminfo 2>/dev/null && (( ${+terminfo} )) || return 0
 
   local cap seq widget kbs="${terminfo[kbs]-}"
-  local -A caps
-  caps=(
-    kcuu1 history-search-backward
-    kcud1 history-search-forward
-    kcuf1 forward-char
-    kcub1 backward-char
-    khome beginning-of-line
-    kend  end-of-line
-    kich1 overwrite-mode
-    kdch1 delete-char
-    kpp   beginning-of-buffer-or-history
-    knp   end-of-buffer-or-history
-  )
-
-  for cap widget in "${(@kv)caps}"; do
+  for cap widget in \
+    kcuu1 history-search-backward \
+    kcud1 history-search-forward \
+    kcuf1 forward-char \
+    kcub1 backward-char \
+    khome beginning-of-line \
+    kend  end-of-line \
+    kich1 overwrite-mode \
+    kdch1 delete-char \
+    kpp   beginning-of-buffer-or-history \
+    knp   end-of-buffer-or-history; do
     seq="${terminfo[$cap]-}"
-    if [[ -n $seq && $seq != "$kbs" && $seq != $'\x08' && $seq != $'\x7f' ]]; then
+    # Legacy terminals can report Ctrl-J (accept-line) as a navigation key.
+    if (( ${#seq} > 1 )) && [[ $seq != "$kbs" ]]; then
       bindkey -- "$seq" "$widget"
     fi
   done
