@@ -74,11 +74,59 @@ zstyle ':completion:*:-command-:*' ignored-patterns 'omarchy-*'
 # fzf widget remains available for intentionally inserting variables.
 _parameters() { return 1 }
 
-# Arrow keys: history search matching current input
-bindkey "^[[A" history-search-backward
-bindkey "^[[B" history-search-forward
-bindkey "^[[C" forward-char
-bindkey "^[[D" backward-char
+# Arrow and navigation keys: bind common CSI/SS3/xterm/rxvt/VT fallbacks, then
+# overlay terminfo sequences that leave editing shortcuts intact in an
+# anonymous function so no helper names leak into the shell environment.
+() {
+  emulate -L zsh
+
+  # Arrows (CSI normal mode and SS3 application mode)
+  bindkey -- '^[[A' history-search-backward
+  bindkey -- '^[OA' history-search-backward
+  bindkey -- '^[[B' history-search-forward
+  bindkey -- '^[OB' history-search-forward
+  bindkey -- '^[[C' forward-char
+  bindkey -- '^[OC' forward-char
+  bindkey -- '^[[D' backward-char
+  bindkey -- '^[OD' backward-char
+
+  # Home / End (xterm CSI/SS3, VT/tmux/screen/linux, rxvt)
+  bindkey -- '^[[H'  beginning-of-line
+  bindkey -- '^[OH'  beginning-of-line
+  bindkey -- '^[[1~' beginning-of-line
+  bindkey -- '^[[7~' beginning-of-line
+  bindkey -- '^[[F'  end-of-line
+  bindkey -- '^[OF'  end-of-line
+  bindkey -- '^[[4~' end-of-line
+  bindkey -- '^[[8~' end-of-line
+
+  # Insert, Delete, PageUp, PageDown (VT/xterm/rxvt)
+  bindkey -- '^[[2~' overwrite-mode
+  bindkey -- '^[[3~' delete-char
+  bindkey -- '^[[5~' beginning-of-buffer-or-history
+  bindkey -- '^[[6~' end-of-buffer-or-history
+
+  zmodload zsh/terminfo 2>/dev/null && (( ${+terminfo} )) || return 0
+
+  local cap seq widget kbs="${terminfo[kbs]-}"
+  for cap widget in \
+    kcuu1 history-search-backward \
+    kcud1 history-search-forward \
+    kcuf1 forward-char \
+    kcub1 backward-char \
+    khome beginning-of-line \
+    kend  end-of-line \
+    kich1 overwrite-mode \
+    kdch1 delete-char \
+    kpp   beginning-of-buffer-or-history \
+    knp   end-of-buffer-or-history; do
+    seq="${terminfo[$cap]-}"
+    # Legacy terminals can report Ctrl-J (accept-line) as a navigation key.
+    if (( ${#seq} > 1 )) && [[ $seq != "$kbs" ]]; then
+      bindkey -- "$seq" "$widget"
+    fi
+  done
+}
 
 # Omarchy command routes should feel like bash menu completion: typing a
 # partial route such as `omarchy br<Tab>` inserts the first route match
