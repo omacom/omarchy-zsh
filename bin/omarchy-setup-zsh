@@ -8,6 +8,7 @@ BASHRC_TEMPLATE="/usr/share/omarchy-zsh/templates/bashrc"
 INPUTRC_SRC="/usr/share/omarchy-zsh/shell/inputrc"
 ZSHRC_BACKUP="${HOME}/.zshrc.backup-$(date +%Y%m%d-%H%M%S)"
 BASHRC_BACKUP="${HOME}/.bashrc.backup-$(date +%Y%m%d-%H%M%S)"
+INPUTRC_BACKUP=""
 
 echo "Setting zsh as your default shell..."
 
@@ -24,6 +25,10 @@ fi
 cp "${BASHRC_TEMPLATE}" "${BASHRC}"
 
 # Install inputrc (bash reads ~/.inputrc directly)
+if [[ -f $HOME/.inputrc ]]; then
+  INPUTRC_BACKUP=$(mktemp "$HOME/.inputrc.backup-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+  cp "${HOME}/.inputrc" "${INPUTRC_BACKUP}"
+fi
 cp -f "${INPUTRC_SRC}" "${HOME}/.inputrc"
 
 echo ""
@@ -36,6 +41,11 @@ fi
 if [ -f "${BASHRC_BACKUP}" ]; then
   echo "  - Original .bashrc backed up to:"
   echo "    ${BASHRC_BACKUP}"
+  echo ""
+fi
+if [[ -n $INPUTRC_BACKUP ]]; then
+  echo "  - Original .inputrc backed up to:"
+  echo "    ${INPUTRC_BACKUP}"
   echo ""
 fi
 echo "Restart your terminal to activate zsh"
