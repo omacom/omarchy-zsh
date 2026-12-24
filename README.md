@@ -82,7 +82,7 @@ User customizations in `~/.zshrc` take precedence over system defaults.
 
 ## Uninstall
 
-To switch back to Bash, restore your original `~/.bashrc` from the `.bashrc.backup-*` file created during setup. If you had no `.bashrc`, remove the one setup installed. If you changed your login shell to zsh, run `chsh -s /usr/bin/bash` and log out and back in before removing the package.
+To switch back to Bash, restore your original `~/.bashrc` from the `.bashrc.backup-*` file created on the first run. Later backups may already launch zsh. If you had no `.bashrc`, remove the one setup installed. If you changed your login shell to zsh, run `chsh -s /usr/bin/bash` and log out and back in before removing the package.
 
 ```bash
 sudo pacman -R omarchy-zsh
