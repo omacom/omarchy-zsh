@@ -52,17 +52,11 @@ Green = shared (from omadots). Blue = zsh-specific (from this repo).
 # Install the package
 sudo pacman -S omarchy-zsh
 
-# Setup zsh (installs ~/.zshrc, bash auto-launch, and chsh to zsh)
+# Set up zsh and make it your login shell
 omarchy-setup-zsh
 ```
 
-`omarchy-setup-zsh` changes your login shell with `chsh -s $(command -v zsh)`.
-Log out/in once afterwards so `$SHELL` updates (new terminals auto-launch
-zsh via `~/.bashrc` even before that). If `chsh` fails, run it manually:
-
-```bash
-chsh -s /usr/bin/zsh
-```
+`omarchy-setup-zsh` installs your shell configuration and runs `chsh` to switch your login shell to zsh. If the switch fails, run `chsh -s /usr/bin/zsh` manually. Log out and back in for `$SHELL` to update. Until then, new Bash terminals can still launch zsh through `~/.bashrc`.
 
 ## fzf Keybindings
 
@@ -88,8 +82,8 @@ User customizations in `~/.zshrc` take precedence over system defaults.
 
 ## Uninstall
 
+To switch back to Bash, restore your original `~/.bashrc` from the `.bashrc.backup-*` file created during setup. If you had no `.bashrc`, remove the one setup installed. If you changed your login shell to zsh, run `chsh -s /usr/bin/bash` and log out and back in before removing the package.
+
 ```bash
 sudo pacman -R omarchy-zsh
 ```
-
-To restore bash, copy a backup to `~/.bashrc` (backups are saved as `.bashrc.backup-*`).
